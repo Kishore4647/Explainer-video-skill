@@ -1,0 +1,5 @@
+earth.jpg        NASA Visible Earth, Blue Marble "land_shallow_topo" (id 57752), reduced to 4096x2048
+earth_night.jpg  NASA, city lights composite ("Earth_lights_lrg"), reduced to 2048x1024
+moon.jpg         NASA Scientific Visualization Studio, CGI Moon Kit (id 4720), LROC colour map
+NASA imagery is generally not copyrighted. Credit NASA in the video description. Do not suggest NASA endorses the
+video, and do not show NASA's logos: those are protected.
