@@ -17,6 +17,10 @@ Where this differs from `style-guide.md` or `storyboard-format.md`, this file wi
 - Alternate wide, middle and close. The first shot of a new place is wide.
 - One clear camera move per shot, always a little movement.
 - For 9:16 use the pace and framing of `style-guide.md`.
+- In 9:16 the caption stands at 74 % of the height and the channel handle at 84 %. Whatever the sentence is about must lie between 20 % and 70 %: aim the camera a little **below** the object so that it moves up. The working end of a tool (tip, bit, hand) at the bottom of the picture is the usual victim; check it on every review sheet.
+- In 9:16 the visible width is only 0.56 of the height: two objects side by side need the camera about 20 % further away; tall things (shafts, towers, holes, rockets) fill the picture by themselves.
+- Never leave the frame empty while one object is replaced by another: the new one enters while the old one leaves.
+- Moving water, mud and air made with `k.flow` must be small and many (`r` about 0.015 of the visible height or less, `stretch` about 2), with a solid body of water or mud behind them. Few large ones look like eggs or beans. Loose soil and powder: `k.rocks`, never `k.ball`, and never stretch a pile with `scale`, which makes spikes; show it layer by layer.
 
 ## Extra storyboard fields
 ```json
@@ -32,7 +36,7 @@ Where this differs from `style-guide.md` or `storyboard-format.md`, this file wi
 }
 ```
 - `places`: all six fields are needed, see `environments.md`.
-- `beats`: at least one per shot, on the word that matters. `part` is the beginning of the object's name in Blender (the `name=` you gave it). `inview` = clearly visible while the word is spoken, `appears` = comes into view on it, `moves` = is moving on it. `text` = that text appears on the word, or a counter reaches its last value on it. Things smaller than 2% of the frame height do not count as seen; for a small point that glows or carries a ring add `"size": 0.004`.
+- `beats`: at least one per shot, on the word that matters. `part` is the beginning of the object's name in Blender (the `name=` you gave it). `inview` = clearly visible while the word is spoken, `appears` = comes into view on it, `moves` = is moving on it, `turns` = is turning in its place (wheel, pipe, knob). `text` = that text appears on the word, or a counter reaches its last value on it. Things smaller than 2% of the frame height do not count as seen; for a small point that glows or carries a ring add `"size": 0.004`.
 - `chapters`: needed for long videos over 90 s: at least three, the first at 0, each at least 10 s.
 - `thumbnail`: a moment of the finished video, 2-4 words in large letters on the empty side. The letters must not cover the subject: `zoom` enlarges the picture and slides it away from the text. It must show something that is really in the video.
 - `ring`: yellow circle that follows an anchor; `size` in pixels at 1080p, automatic when left out.

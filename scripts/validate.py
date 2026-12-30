@@ -28,7 +28,7 @@ if P.form:                                                              # projec
         for b in s.get('beats', []):
             t = P.t(b['at'])
             if not s['start'] - .3 <= t <= s['end'] + .05: E.append(f'shot {s["id"]}: beat at {b["at"]} ({t:.2f}s) is outside the shot ({s["start"]:.2f}-{s["end"]:.2f}s)')
-            if not ('text' in b or 'part' in b) or 'part' in b and b.get('does', 'inview') not in ('inview', 'appears', 'moves'): E.append(f'shot {s["id"]}: a beat needs "text", or "part" with does = inview, appears or moves')
+            if not ('text' in b or 'part' in b) or 'part' in b and b.get('does', 'inview') not in ('inview', 'appears', 'moves', 'turns'): E.append(f'shot {s["id"]}: a beat needs "text", or "part" with does = inview, appears, moves or turns')
     if len(PL) < 2 and P.dur > 40: Wn.append('only one place in the whole video: viewers tire of it')
     said = [w for w in P.words if not any(s['start'] <= w['s'] < s['end'] for s in P.shots)]
     if said: E.append(f'{len(said)} spoken words have no shot')
