@@ -4,11 +4,17 @@ import common as c
 def _still(P, img, t, out):
     vf = f"scale={P.size[0]//3}:-2,{c.GRADE},setpts=PTS-STARTPTS+{t:.3f}/TB,ass=overlay.ass:fontsdir=fonts"
     c.run(['ffmpeg', '-v', 'error', '-y', '-i', img, '-vf', vf, '-frames:v', '1', '-fps_mode', 'passthrough', out], cwd=P.build)
-def tile(ims, path, cols=6):
+def tile(ims, path, cols=None):
     from PIL import Image, ImageDraw, ImageFont
-    f = ImageFont.truetype(str(c.FONT), 26); w, h = Image.open(ims[0][1]).size; R = -(-len(ims) // cols); S = Image.new('RGB', (cols*w, R*(h + 34)), '#111'); d = ImageDraw.Draw(S)
+    f = ImageFont.truetype(str(c.FONT), 26); w, h = Image.open(ims[0][1]).size; cols = cols or (3 if w > h else 6); R = -(-len(ims) // cols); S = Image.new('RGB', (cols*w, R*(h + 34)), '#111'); d = ImageDraw.Draw(S)
     for i, (n, p) in enumerate(ims): x, y = i % cols * w, i // cols * (h + 34); S.paste(Image.open(p), (x, y + 34)); d.text((x + 6, y), n, fill='#fff', font=f)
     S.save(path, quality=88)
+def assets(P):
+    d = P.build / 'asset_sheets'; d.mkdir(exist_ok=True); [x.unlink() for x in d.glob('*.jpg')]
+    for a in sorted((P.build / 'assets').iterdir()):
+        q = sorted(a.glob('0*.jpg'))
+        if q: tile([(f'{a.name}: {n}', f) for n, f in zip(('front', 'side', 'back', 'above', 'close'), q)], d / f'{a.name}.jpg', 3)
+    print('look at every image in', d)
 def preview(P, want=None):
     from overlay import Builder
     b = Builder(P, 'preview').build(); d = P.build / 'preview_sheets'; d.mkdir(exist_ok=True); st = P.build / 'stills'; st.mkdir(exist_ok=True)

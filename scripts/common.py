@@ -10,6 +10,8 @@ for st in (sys.stdout, sys.stderr):
     try: st.reconfigure(encoding='utf-8', errors='replace')
     except Exception: pass
 
+DRAFT = 3                                      # a draft draws every 3rd frame, plus 10 frames in a row mid-shot for the flicker check
+def draft_frames(n): m = max(1, n//2 - 5); return sorted({*range(1, n + 1, DRAFT), *range(m, min(n, m + 9) + 1)})
 GRADE = 'eq=saturation=1.16:contrast=1.07:gamma=0.97'
 def die(msg): print('ERROR: ' + msg); sys.exit(1)
 
@@ -51,7 +53,7 @@ class Project:
         if not wp.exists(): die('build/words.json missing: run align.py first')
         W = rd(wp); s.words = W['words']; s.dur = W['duration']
         s.sb = rd(s.dir / 'storyboard.json'); s.brand = rd(s.dir / 'brand.json')
-        s.fps = s.sb.get('fps', 30); s.size = s.sb.get('size', [1080, 1920]); s.total = round(s.dur * s.fps)
+        s.fps = s.sb.get('fps', 30); s.form = s.sb.get('format'); s.size = s.sb.get('size') or ([1920, 1080] if s.form == 'long' else [1080, 1920]); s.wide = s.size[0] > s.size[1]; s.total = round(s.dur * s.fps)
         s.shots = []; s.insets = []; raw = s.sb['shots']
         for i, r in enumerate(raw):
             r = dict(r); r['f0'] = 0 if i == 0 else round(s.t(r['start']) * s.fps); s.shots.append(r)

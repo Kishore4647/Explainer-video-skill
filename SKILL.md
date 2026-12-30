@@ -1,6 +1,6 @@
 ---
 name: mechanism-explainer-video
-description: Turns a narration audio file plus its script into a finished vertical 3D "how does it work / what is inside" explainer video (YouTube Shorts, Reels) with Blender-built scenes, red-faced cutaways, tracked labels, correct Tamil and other Indic captions, sound effects and QA, plus originality checks aimed at YouTube's repetitive-content and reused-content rules. Use when the user gives voice audio and a script and asks for an explainer, mechanism, cutaway, machine or "உள்ள என்ன இருக்கு" style video, or wants to edit or re-render one made with this skill.
+description: Turns a narration audio file plus its script into a finished vertical 3D "how does it work / what is inside" explainer video (YouTube Shorts, Reels) with Blender-built scenes, red-faced cutaways, tracked labels, correct Tamil and other Indic captions, sound effects and QA, plus originality checks aimed at YouTube's repetitive-content and reused-content rules. Use when the user gives voice audio and a script and asks for an explainer, mechanism, cutaway, machine or "உள்ள என்ன இருக்கு" style video, or wants to edit or re-render one made with this skill. For 16:9 or long YouTube videos use long-explainer-video instead.
 ---
 
 # Mechanism explainer video
@@ -53,7 +53,17 @@ Read `references/modelling.md` and skim the function list in `kit/mk.py`. Write 
 python SKILL/scripts/validate.py projects/<topic>
 python SKILL/scripts/render.py projects/<topic> --preview
 ```
-Open **every** image in `build/preview_sheets/` and go through the review list below. Fix, then preview only what changed with `--shots a,b`. Expect two to four rounds. Do not start the final render with a known fault.
+Open **every** image in `build/preview_sheets/` and go through the review list below. Fix, then preview only what changed with `--shots a,b`. Expect two to four rounds.
+
+Then make the draft: the whole video, small, with the real voice, text and sounds. It takes a fraction of the final render.
+```
+python SKILL/scripts/render.py projects/<topic> --draft --workers 3
+python SKILL/scripts/assemble.py projects/<topic> --draft
+python SKILL/scripts/motion.py projects/<topic> --draft
+```
+Run the render in the background. `motion.py` measures the 3D scene on every frame and prints a `CHECK` line for each sudden jump, flash, flicker, frozen picture, sliding person or snapping limb. Open every image in `build/motion_sheets/`: `check_*` shows those moments frame by frame, `shots_*` the busiest moment of every shot. Judge each one: a cut inside a shot or a bang may be intended, a fault is fixed. It does not notice parts passing through each other or an unnatural way of moving, so look for those in the strips.
+
+Give the user `draft.mp4` and ask them to watch it with sound and name the time (shown in the red mark) of anything to change. Changes are cheap now and cost a long render later, so wait for their answer unless they told you to go straight to the final. Do not start the final render with a known fault.
 
 ### 9. Originality gate
 `python SKILL/scripts/ledger.py check projects/<topic>` must say `ORIGINAL ENOUGH`. If not, change the design. Never edit the ledger or reword labels to get past it.
@@ -61,10 +71,11 @@ Open **every** image in `build/preview_sheets/` and go through the review list b
 ### 10. Final render and assembly
 `render.py projects/<topic>` runs at about 1 second per frame on an old 8 GB graphics card (about an hour for two minutes of video), much faster on a recent one. Run it in the background. `--quality high` renders the 3D at full 1080p and takes about four times longer. It resumes after interruption and re-renders only changed shots. Use `--workers 1` if Blender runs out of memory. Then:
 ```
+python SKILL/scripts/motion.py projects/<topic>
 python SKILL/scripts/assemble.py projects/<topic>
 python SKILL/scripts/qa.py projects/<topic>
 ```
-Open every image in `build/final_sheets/`. Fix all `ERROR` lines and judge each `WARN`.
+The final movement check sees every picture, a draft only one in three, so single bad frames show up here. Open every image in `build/motion_sheets/` and `build/final_sheets/`. Fix all `ERROR` lines and judge each `WARN`.
 
 ### 11. Record and hand over
 `python SKILL/scripts/ledger.py record projects/<topic>` stores the video in the channel memory and writes `publish.md`. Give the user the path to `final.mp4`, the AI-use answer from `publish.md`, the facts to double-check, and anything that is weaker than you wanted. Ask them to watch it once with sound: you cannot hear it.

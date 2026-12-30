@@ -38,6 +38,7 @@ Common: `at`, `until` (default: end of shot, at most 2.2 s), `pos`, `color` (yel
 | gauge | `text`, `keys` 0..1 |
 | counter | `keys` with real numbers, `prefix`, `text` (suffix), `decimals` |
 | arrow | `dir`: up down left right or degrees, `length` |
+| ring | `anchor`; circle that follows a small 3D point, `size` in pixels (automatic if left out) |
 | subscribe | `text`, `pos` |
 
 A callout must stay inside one shot, because its anchor belongs to that shot. `validate.py` and the preview list overlaps, off-screen anchors and text in the Shorts button area.

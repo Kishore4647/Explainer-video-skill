@@ -552,7 +552,8 @@ def camera(keys, fstop=None, ease='smooth'):
     """camera([(t, position, look_at, lens_mm), ...]). One key = locked shot with a slow push.
     fstop (e.g. 1.2..4 for macro) turns on depth of field focused on look_at."""
     cd = bpy.data.cameras.new('cam'); c = _link(bpy.data.objects.new('cam', cd)); tg = empty('look')
-    cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36; cd.clip_start = .005; cd.clip_end = 500
+    cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36; cd.clip_start = max(.005, min(.2, .01 * min((Vector(q[1]) - Vector(q[2])).length for q in keys)));   # too near a limit makes far surfaces flicker
+    cd.clip_end = 500
     tr = c.constraints.new('TRACK_TO'); tr.target = tg; tr.track_axis = 'TRACK_NEGATIVE_Z'; tr.up_axis = 'UP_Y'
     if len(keys) == 1:
         t, p, l, f = keys[0]; p, l = Vector(p), Vector(l)
@@ -600,8 +601,10 @@ def lamp(loc, look=(0, 0, 0), energy=60, size=.6, color='#ffffff'):
     o = _link(bpy.data.objects.new('lamp', l)); o.location = loc
     o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y'); return o
 
-def ground(m=None, size=80, z=0.):
-    return _obj('ground', [(-size, -size, 0), (size, -size, 0), (size, size, 0), (-size, size, 0)], [(0, 1, 2, 3)], m or soil(), False, loc=(0, 0, z))
+def ground(m=None, size=80, z=0., casts=False):
+    """Flat ground. It receives shadows but casts none: a huge plane that shadows itself turns black for single frames in EEVEE.
+    casts=True only when it must keep the sun out of a space below it."""
+    o = _obj('ground', [(-size, -size, 0), (size, -size, 0), (size, size, 0), (-size, size, 0)], [(0, 1, 2, 3)], m or soil(), False, loc=(0, 0, z)); o.visible_shadow = casts; return o
 
 def _hullrock(rnd):
     bm = bmesh.new()

@@ -26,6 +26,20 @@ for n, p in G:
 d = P.build / 'final_sheets'; d.mkdir(exist_ok=True)
 for x in d.glob('*.jpg'): x.unlink()
 for i in range(0, len(G), 12): sheet.tile(G[i:i+12], d / f'final_{i//12+1:02d}.jpg')
+mo = P.build / 'motion_final.json'; mo = c.rd(mo) if mo.exists() else None; now = {s['id']: (P.build / 'frames' / s['id'] / 'done.txt').read_text() for s in P.shots + P.insets}
+if not mo: E.append('movement not checked: run motion.py')
+elif mo['stamps'] != now: E.append('pictures changed since the movement check: run motion.py again')
+else: Wn += [f'movement, {i} {t:.2f}s: {k}, {x}' for i, t, k, x in mo['findings']]
+if P.form:                                                              # is the voice in the finished file exactly where it is in the recording?
+    import numpy as np
+    def env(f, *k): x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype('f4'); x = np.abs(x[:len(x)//40*40]).reshape(-1, 40).mean(1); return x - x.mean()
+    x, y = env(P.audio), env(V); m = min(len(x), len(y)); x, y = x[:m], y[:m]; lag = max(range(-80, 81), key=lambda q: float((x[max(0, -q):m - max(0, q)] * y[max(0, q):m - max(0, -q)]).sum())) * 5
+    print(f'voice offset {lag} ms')
+    if abs(lag) > 40: E.append(f'the voice is {lag} ms away from the recording')
+    sy = P.build / 'sync_final.json'; sy = c.rd(sy) if sy.exists() else None
+    if not sy: E.append('sound and picture not compared: run sync.py')
+    elif sy['stamps'] != now: E.append('pictures changed since the sync check: run sync.py again')
+    elif sy['bad']: E.append(f'{sy["bad"]} beats are not on their word: see sync.py')
 from overlay import Builder; Wn += Builder(P).build().problems
 print(f'{P.dur:.2f}s, {len(P.shots)} shots, {lu} LUFS, peak {pk} dBFS')
 for e in E: print('ERROR', e)

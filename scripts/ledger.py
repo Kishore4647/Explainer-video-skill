@@ -52,6 +52,9 @@ if a.cmd == 'record':
 ## Facts and sources (put the main ones in the description)
 {n.join(f"- {f['claim']} ({f['source']})" for f in P.sb.get("facts", []))}
 
+## Chapters (paste into the description)
+{n.join(f"{int(P.t(x['at']))//60}:{int(P.t(x['at']))%60:02d} {x['title']}" for x in P.sb.get("chapters", [])) or "none"}
+
 ## Before pressing publish
 - [ ] Watched the whole video with sound at least once
 - [ ] Every fact above checked by a person

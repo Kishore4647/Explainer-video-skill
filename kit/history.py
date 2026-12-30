@@ -218,16 +218,15 @@ def rope(a, b, sag=.0, r=.018, color='#a98755'):
     return o
 
 def on_rollers(size=(1.6, 1.0, .9), start=(-2, 0, 0), to=(2, 0, 0), t0=0., t1=3., r=.11, kind='granite', sledge=True, n=6):
-    """Stone block hauled over log rollers. The logs turn and travel at HALF the block's speed, as real ones do; logs left behind reappear in front.
+    """Stone block hauled over log rollers. The logs turn and travel at HALF the block's speed, as real ones do. Logs lie waiting along the way, roll while the load is on them and stay where it leaves them.
     Returns the moving group; tie ropes to it."""
     a, b = Vector(start), Vector(to); d = (b - a).normalized(); yaw = math.atan2(d.y, d.x); L, W, H = size; z = 2*r; A = Acc(); A.box((0, 0, z + (.14 if sledge else 0) + H/2), size, .04, .7); o = [A.obj(stone(kind), 'block')]
     if sledge: B = Acc(); [B.box((0, e*W*.36, z + .07), (L*1.25, .14, .14), .02, .5) for e in (-1, 1)]; o.append(B.obj(stone('timber', .1), 'sledge')); o += [k.boxes([((e*L*.3, 0, z + .14 + H/2), (.05, W + .04, H + .04))], k.cloth('#a98755')) for e in (-1, 1)]
-    g = k.group('load', o); g.rotation_euler[2] = yaw; span = L*1.5; sp = span/n; logs = []
-    for i in range(n): c = k.cyl(r, W*1.5, (0, 0, 0), timber('#7a5230'), 'Y', .01, seg=20); c.rotation_mode = 'XYZ'; e = k.empty('log'); c.parent = e; logs.append((e, c, i))
-    D = (b - a).length
+    g = k.group('load', o); g.rotation_euler[2] = yaw; D = (b - a).length; half = L*(.625 if sledge else .5); gap = 4*half/n; logs = []      # gap between waiting logs; under the load it halves
+    for i in range(n + int(D/gap) + 1): c = k.cyl(r, W*1.5, (0, 0, 0), timber('#7a5230'), 'Y', .01, seg=20); c.rotation_mode = 'XYZ'; e = k.empty('log'); c.parent = e; logs.append((e, c, -3*half + (i + .5)*gap))
     def f(t):
         u = max(0, min(1, (t - t0)/(t1 - t0))); u = u*u*(3 - 2*u); s = D*u; g.location = a + d*s
-        for e, c, i in logs: q = ((i + .5)*sp - s/2) % span - span/2; e.location = a + d*(s + q) + Vector((0, 0, r)); e.rotation_euler = (0, 0, yaw); c.rotation_euler = (0, s/2/r, 0)
+        for e, c, x in logs: go = max(0, min(2*half, (s - x + half)/2)); e.location = a + d*(x + go) + Vector((0, 0, r)); e.rotation_euler = (0, 0, yaw); c.rotation_euler = (0, go/r, 0)
     f(0); k.on_frame(f); return g
 
 def ramp(length=12., h=3., width=3., loc=(0, 0, 0), kind='mud'):

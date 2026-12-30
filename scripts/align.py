@@ -91,6 +91,26 @@ for i, (w, s) in enumerate(words):
     st = max(S[i], out[-1]['s'] if out else 0); en = max(st + .04, E[i])
     if i + 1 < N: en = max(st + .04, min(en, max(S[i+1], st + .04)))
     out.append({'i': i, 'w': w, 's': round(min(st, dur), 3), 'e': round(min(en, dur), 3), 'sent': s})
+# Recognisers often count the pause before a word as part of it. Move word edges out of the real silences of the recording.
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(P.audio), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout; x_ = np.frombuffer(raw, '<i2').astype('f4') / 32768
+rms = np.sqrt((x_[:len(x_)//160*160].reshape(-1, 160)**2).mean(1)); quiet = np.convolve(rms, np.ones(3)/3, 'same') < max(.0015, .07 * np.percentile(rms, 90)); runs = []; k0 = None
+for k_, q in enumerate(np.append(quiet, False)):
+    if q and k0 is None: k0 = k_
+    if not q and k0 is not None:
+        if k_ - k0 >= 14: runs.append((k0 / 100, k_ / 100))
+        k0 = None
+moved = 0
+for r0, r1 in runs:
+    for i, w in enumerate(out):
+        if w['e'] <= r0 or w['s'] >= r1: continue
+        L_ = w['e'] - w['s']; before, after = r0 - w['s'], w['e'] - r1
+        if after <= .04 or (before > after and before > .08): w['e'] = round(max(w['s'] + .04, r0), 3)      # the word ends where the silence begins
+        else:
+            if before > .08 and i: out[i-1]['e'] = round(max(out[i-1]['s'] + .04, min(r0, w['s'] + before)), 3)
+            moved += r1 - w['s'] > .05; w['s'] = round(r1, 3)
+for w, v in zip(out, out[1:]):
+    v['s'] = max(v['s'], w['s'] + .04); w['e'] = max(w['s'] + .04, min(w['e'], v['s']))
+print(f'{len(runs)} pauses found; {moved} word starts moved to where the voice really begins')
 c.wr(P.build / 'words.json', {'duration': dur, 'matched': round(matched, 3), 'words': out})
 cur = -1; buf = []
 for x in out + [None]:

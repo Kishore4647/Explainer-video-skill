@@ -29,7 +29,7 @@ def shot_inside(k, S):
 - **Sets**: `sky ground room compound_wall building tree palm power_line lamp`.
 - **People**: `p = k.Person(loc, face, shirt=, lower=, style='lungi'|'pants'|'shorts'|'skirt'|'saree')`. Vary them with `skin_c`, `build` (.85-1.25), `scale`, `hair_style` (short, bun, long, bald), `moustache`, `cap`, `towel`, `check` (second shirt colour), `hands` (relaxed, grip, point, flat). `Person.meshes` can be passed to `show` or `xray`.
   Acting: `p.pose(t, spine=(12,0,0), hipL=(-20,0,0), knL=(25,0,0))`, `p.reach(t,'R',(x,y,z))` puts the palm on a point, `p.look(t, point)`, `p.walk(t0, t1, to)`.
-- **Topic packs**: `import space as sp` (see space.md), `import history as hs` (see history.md: period people, crowds, animals, masonry, ships). Useful outside their topic too.
+- **Topic packs**: `import space as sp` (see space.md), `import history as hs` (see history.md: period people, crowds, animals, masonry, ships). `import env as ev` (surroundings: rich space, dawn or night roof with a neighbourhood, asteroids, natural `boulders`, `birds`). Useful outside their topic too.
 - **Camera**: `camera([(t, pos, look, lens)], fstop=None)`, `whip`. Exactly one `camera` call per shot; call `whip` after it.
 
 ## What makes it look good
@@ -43,7 +43,7 @@ def shot_inside(k, S):
 8. People are stylised, best from the waist up or full length, busy with something. Lean the spine, bend the knees and use `look`, so nobody stands like a doll. Avoid face close-ups. Each adds about 2 s of set-up per shot; use up to about six.
 
 ## Traps
-- `ground()` and `room()` both sit at z=0 and flicker if combined; use one, or `ground(z=-.12)`.
+- `ground()` and `room()` both sit at z=0 and flicker if combined; use one, or `ground(z=-.12)`. The ground casts no shadow; pass `casts=True` if sunlight must not reach a space below it.
 - `cutaway` returns new objects; keep the return value. Handles and small parts are better left uncut and moved slightly back.
 - `shake` and `flow` set `location` every frame, so wrap an object in `group` before also keying it.
 - `glow` above strength 2 burns out to white.

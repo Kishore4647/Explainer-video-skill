@@ -1,7 +1,7 @@
 """new_project.py <folder> --audio voice.mp3 --script script.txt --brand brand.json"""
 import argparse, shutil, json; from pathlib import Path
 import common as c
-p = argparse.ArgumentParser(); p.add_argument('folder'); p.add_argument('--audio', required=True); p.add_argument('--script', required=True); p.add_argument('--brand'); a = p.parse_args()
+p = argparse.ArgumentParser(); p.add_argument('folder'); p.add_argument('--audio', required=True); p.add_argument('--script', required=True); p.add_argument('--brand'); p.add_argument('--format', choices=['long', 'short'], help='long = 16:9 1920x1080, short = 9:16 1080x1920'); a = p.parse_args()
 d = Path(a.folder); d.mkdir(parents=True, exist_ok=True)
 if (d / 'storyboard.json').exists(): c.die(f'{d} already holds a project; choose a new folder')
 for f in (a.audio, a.script, *([a.brand] if a.brand else [])):
@@ -15,4 +15,5 @@ if a.brand:
         shutil.copy2(q, d / ('logo' + q.suffix)); b['logo'] = 'logo' + q.suffix
     c.wr(d / 'brand.json', b)
 else: c.wr(d / 'brand.json', {'channel_name': '', 'sub_line': '', 'handles': [], 'logo': '', 'voice': 'ASK: own | own_clone | hired | ai'})
+if a.format: (d / 'format.txt').write_text(a.format)
 print(f'created {d.resolve()}\nnext: align.py "{d}"')

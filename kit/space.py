@@ -131,7 +131,7 @@ def halo(src, size, color='#ffb02e', density=.7):
     if hasattr(m, 'use_transparency_overlap'): m.use_transparency_overlap = True
     b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = k.hexc(color); b.inputs['Emission Strength'].default_value = 1.4
     tc = nt.nodes.new('ShaderNodeTexCoord'); ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; nt.links.new(tc.outputs['Object'], ln.inputs[0]); nt.links.new(k._ramp(nt, ln.outputs['Value'], [(0, (density,)*3 + (1,)), (.42, (density*.45,)*3 + (1,)), (.7, (density*.1,)*3 + (1,)), (1, (0, 0, 0, 1))]), b.inputs['Alpha'])
-    me = bpy.data.meshes.new('halo'); me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = k._link(bpy.data.objects.new('halo', me)); o.scale = (size,)*3; o.visible_shadow = False
+    me = bpy.data.meshes.new('halo'); me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = k._link(bpy.data.objects.new('halo', me)); o.scale = (size,)*3; o.location = src.location; o.visible_shadow = False   # starts where src is; parent it or place it yourself if src moves
     c = o.constraints.new('COPY_ROTATION'); o['_cam'] = 1
     @k.on_frame
     def aim(t): c.target = bpy.context.scene.camera
